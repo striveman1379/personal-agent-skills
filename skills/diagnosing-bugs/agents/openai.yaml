@@ -1,0 +1,3 @@
+interface:
+  display_name: "排查故障"
+  short_description: "从可验证的症状定位根因，区分简单修复、偶发故障和性能退化"

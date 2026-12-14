@@ -1,0 +1,3 @@
+interface:
+  display_name: "会话交接"
+  short_description: "记录当前任务的进度、验证与未决事项，方便新会话接着做"

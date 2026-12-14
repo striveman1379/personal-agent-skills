@@ -1,0 +1,3 @@
+interface:
+  display_name: "评估架构"
+  short_description: "从实际改动和调用路径识别维护困难，给出可验证的改进建议"
