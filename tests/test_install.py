@@ -6,6 +6,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILLS = {
+    "code-review", "diagnosing-bugs", "focused-coding", "grill-me", "handoff",
+    "improve-codebase-architecture", "test-design", "to-spec", "to-tickets",
+}
+DOC_RULES = Path("grill-me/references/documentation.md")
 
 
 class InstallTest(unittest.TestCase):
@@ -33,24 +38,44 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(list(self.home.iterdir()), [self.project])
         self.assertFalse(list(self.project.iterdir()))
 
+    def assert_installed(self, base):
+        self.assertEqual({p.parent.name for p in base.glob("*/SKILL.md")}, SKILLS)
+        self.assertEqual((base / DOC_RULES).read_bytes(), (ROOT / "skills" / DOC_RULES).read_bytes())
+
     def test_shared_install_and_repeat(self):
         self.install("--project", str(self.project))
-        self.assertEqual(len(list(self.shared.glob("*/SKILL.md"))), 9)
-        self.assertTrue((self.shared / "handoff/agents/openai.yaml").is_file())
-        self.assertFalse((self.shared / "eli5").exists())
+        self.assert_installed(self.shared)
+        self.assertTrue((self.shared / "test-design/agents/openai.yaml").is_file())
+        self.assertTrue((self.shared / "focused-coding/agents/openai.yaml").is_file())
         skill = self.shared / "handoff/SKILL.md"
         skill.write_bytes(b"local version")
-        self.install("--eli5")
+        self.install()
         self.assertEqual(skill.read_bytes(), b"local version")
-        self.assertTrue((self.shared / "eli5/SKILL.md").is_file())
 
     def test_claude_and_rules(self):
-        self.install("--target", "claude", "--eli5", "--project", str(self.project))
+        self.install("--target", "claude", "--project", str(self.project))
         base = self.home / ".claude/skills"
-        self.assertEqual(len(list(base.glob("*/SKILL.md"))), 10)
-        self.assertFalse((base / "handoff/agents").exists())
+        self.assert_installed(base)
+        self.assertFalse(list(base.glob("*/agents")))
         self.assertEqual((self.project / "CLAUDE.md").read_bytes().strip(), b"@AGENTS.md")
         self.assertTrue((self.project / "AGENTS.md").is_file())
+
+    def test_update_adds_and_backs_up_reference_without_removing_local_files(self):
+        skill = self.shared / "grill-me"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_bytes(b"old skill")
+        rules = self.shared / DOC_RULES
+        self.install("--update")
+        self.assert_installed(self.shared)
+
+        rules.write_bytes(b"local rules")
+        notes = rules.with_name("notes.md")
+        notes.write_bytes(b"personal notes")
+        self.install("--update")
+        self.assert_installed(self.shared)
+        backups = (self.home / ".personal-agent-skills/backups").glob("*/" + DOC_RULES.as_posix())
+        self.assertEqual([p.read_bytes() for p in backups], [b"local rules"])
+        self.assertEqual(notes.read_bytes(), b"personal notes")
 
     def test_update_backs_up_old_content_and_preserves_rules(self):
         old = self.codex / "skills/handoff/SKILL.md"

@@ -23,6 +23,8 @@ def install_skill(source, target, args, backup):
         return
 
     files = [Path("SKILL.md")]
+    files.extend(path.relative_to(source) for path in sorted(source.glob("references/*.md"))
+                 if path.is_file())
     ui = Path("agents/openai.yaml")
     if args.target == "shared" and (source / ui).is_file():
         files.append(ui)
@@ -61,7 +63,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=("shared", "claude"), default="shared",
                         help="shared uses ~/.agents/skills, claude uses ~/.claude/skills")
-    parser.add_argument("--eli5", action="store_true", help="include the optional eli5 skill")
     parser.add_argument("--project", type=Path, help="also add missing rules to an existing project root")
     parser.add_argument("--update", action="store_true", help="back up and update changed skill files")
     parser.add_argument("--dry-run", action="store_true", help="preview without writing any files")
@@ -83,7 +84,7 @@ def main():
     if args.dry_run:
         print("DRY RUN - no files will be changed")
     for source in sorted((ROOT / "skills").iterdir()):
-        if not (source / "SKILL.md").is_file() or (source.name == "eli5" and not args.eli5):
+        if not (source / "SKILL.md").is_file():
             continue
         target = dest / source.name
         old = legacy / source.name

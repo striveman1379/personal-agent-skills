@@ -1,70 +1,43 @@
 ---
 name: focused-coding
-description: 在现有代码库中修复缺陷、实现指定需求或重构时使用，尤其是需要控制改动范围、沿用项目风格并验证结果的任务。Use for scoped bug fixes, feature changes, and refactors in existing codebases.
+description: 修改现有项目的源码或测试时使用，适用于实现需求、修复缺陷和重构。控制改动范围，沿用项目风格并验证结果。
 ---
 
-# CLAUDE.md
+# 聚焦编码
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+按任务选择相关原则。需求明确的小改直接实施并针对性验证，无需逐项汇报。
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## 理解需求与独立判断
 
-## 1. Think Before Coding
+- 从用户希望看到的结果出发，明确要改变什么、保留什么，以及如何判断完成。
+- 先查相关实现、调用方和测试。遇到看似多余的分支，查清它保护的业务边界或兼容性约束。
+- 区分用户的目标和建议的做法。若证据表明做法有问题，说明具体影响、替代方案和代价，尊重用户明确指定的约束。
+- 能从项目中查证的事实自行查证。仅在剩余歧义会影响对外行为、兼容性或重要取舍时询问用户。
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+## 简单设计与合理抽象
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- 在满足需求的方案中，优先选择调用方容易正确使用、维护者容易理解和验证的方案。
+- 提取公共逻辑前，判断两处代码是否因同一条业务规则而必须同步修改。可以独立演进的逻辑允许局部重复。
+- 引入抽象时，明确它能隐藏哪些复杂性或保证哪些约束。避免为假想需求预留配置、扩展点和转发层。
+- 如果新增分支会让同一条规则散落多处，考虑把判断收拢到负责该规则的位置，即使需要多改几行。
 
-## 2. Simplicity First
+## 修改范围与兼容性
 
-**Minimum code that solves the problem. Nothing speculative.**
+- 每处修改都应能追溯到当前需求。解决根因需要调整结构时，限定在直接受影响的职责范围内。
+- 修改共享接口前检查实际调用方，注意参数默认值、返回结构、错误语义和副作用。保留不同入口有意设计的差异。
+- 涉及持久化格式或分批上线时，检查旧数据能否读取、新旧版本能否共存，按实际需要安排兼容和迁移。
+- 保留用户已有改动。只清理由本次修改产生的无用代码，避免顺手重构或格式化无关文件。
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+## 代码质量与异常处理
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+- 沿用项目风格。用命名表达业务含义，用注释解释容易误改的约束和取舍。
+- 按接口约定校验输入。空值、字段缺失和处理失败含义不同时，保留各自的语义。
+- 在能够恢复、转换错误或补充必要上下文的地方捕获异常，保留原始原因。避免把未知故障悄悄转成成功或空结果。
+- 涉及重试、取消或部分失败时，核对哪些操作已完成、哪些资源仍需释放，避免重复写入或遗漏清理。
 
-## 3. Surgical Changes
+## 验证与自我检查
 
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+- 从调用方验证实际结果和关键副作用。例如写入请求成功后，核对写入内容和次数。
+- 修复缺陷时尽量先复现，再验证原始场景和相邻正常路径。重构时对照改动前后的外部行为。
+- 交付前复查本次差异，检查遗漏的调用路径、意外的行为变化和可删去的多余逻辑。
+- 简述实际改动、验证方式和结果。未能验证的关键路径说明原因和剩余风险。

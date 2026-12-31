@@ -1,0 +1,3 @@
+interface:
+  display_name: "测试设计与验收"
+  short_description: "按业务风险设计用例、补充测试、分析覆盖并验证功能与回归范围"

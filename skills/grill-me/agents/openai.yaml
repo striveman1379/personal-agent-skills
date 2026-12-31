@@ -1,3 +1,3 @@
 interface:
   display_name: "推敲方案"
-  short_description: "用少量关键问题澄清设计取舍，给出建议并在对话中收敛结论"
+  short_description: "用关键问题澄清方案取舍，按明确要求记录业务术语和架构决策"

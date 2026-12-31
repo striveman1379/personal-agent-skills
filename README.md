@@ -1,6 +1,6 @@
 # Personal Agent Skills
 
-我在日常开发中使用的 10 个 Agent 技能，适用于 macOS、Linux、Windows 11 和 WSL2。每个技能以独立的 `SKILL.md` 保存，适合按任务选用。安装器只依赖 Python 3 标准库。
+我在日常开发中使用的 9 个 Agent 技能，适用于 macOS、Linux、Windows 11 和 WSL2。每个技能以独立的 `SKILL.md` 保存，适合按任务选用。安装器只依赖 Python 3 标准库。
 
 ## 快速安装
 
@@ -9,20 +9,20 @@
 ```bash
 git clone git@github.com:striveman1379/personal-agent-skills.git
 cd personal-agent-skills
-python3 install.py --dry-run --eli5
-python3 install.py --eli5
+python3 install.py --dry-run
+python3 install.py
 ```
 
-`--dry-run` 可先核对目标路径。默认安装 9 个开发技能，添加 `--eli5` 可安装全部 10 个。脚本不会修改同名技能，除非显式指定 `--update`。
+`--dry-run` 可先核对目标路径。默认安装全部 9 个技能，只有显式指定 `--update` 才会更新同名技能。
 
-Windows 原生用户可以在 PowerShell 中进入仓库，改用 `py -3 .\install.py --eli5`。桌面端的 Agent 环境和终端可以独立设置，切换后请重启应用。参考 [Windows 桌面端说明](https://learn.chatgpt.com/docs/app/windows)。
+Windows 原生用户可以在 PowerShell 中进入仓库，改用 `py -3 .\install.py`。桌面端的 Agent 环境和终端可以独立设置，切换后请重启应用。参考 [Windows 桌面端说明](https://learn.chatgpt.com/docs/app/windows)。
 
 | 使用环境 | 安装命令 | 目标目录 |
 | --- | --- | --- |
-| Codex、OpenCode、GitHub Copilot 等 | `python3 install.py --eli5` | `~/.agents/skills/` |
-| Claude Code | `python3 install.py --target claude --eli5` | `~/.claude/skills/` |
+| Codex、OpenCode、GitHub Copilot 等 | `python3 install.py` | `~/.agents/skills/` |
+| Claude Code | `python3 install.py --target claude` | `~/.claude/skills/` |
 
-共享模式保留 `agents/openai.yaml` 界面配置。若同名技能已在 `$CODEX_HOME/skills`（默认 `~/.codex/skills`）中且共享目录尚无该技能，脚本复用旧位置以避免重复。Claude 模式只复制本套技能所用的 `SKILL.md`。
+两种模式都安装 `SKILL.md` 和 `references/` 下的 Markdown 参考文件。共享模式还会安装 `agents/openai.yaml` 界面配置。若同名技能已在 `$CODEX_HOME/skills`（默认 `~/.codex/skills`）中且共享目录尚无该技能，共享模式会复用旧位置以避免重复。
 
 安装后在 Codex CLI 中输入 `/skills` 或 `$`，检查是否能找到 `handoff`。可尝试「使用 $handoff，仅在对话中整理当前工作进度，不创建文件」。Claude Code 的调用示例为 `/handoff`。
 
@@ -32,14 +32,13 @@ Windows 原生用户可以在 PowerShell 中进入仓库，改用 `py -3 .\insta
 | --- | --- | --- |
 | 日常修改 | [focused-coding](skills/focused-coding/SKILL.md) | 控制改动范围，沿用项目风格并验证 |
 | 排查故障 | [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md) | 复现症状、定位根因并按需修复 |
+| 测试与验收 | [test-design](skills/test-design/SKILL.md) | 设计用例、补充测试、分析覆盖并验证功能与回归范围 |
 | 审查变更 | [code-review](skills/code-review/SKILL.md) | 检查回归、需求和规范 |
-| 设计讨论 | [grill-me](skills/grill-me/SKILL.md) | 追问影响决策的关键问题 |
-| 记录决策 | [grill-with-docs](skills/grill-with-docs/SKILL.md) | 讨论时维护术语和架构决策 |
+| 设计讨论 | [grill-me](skills/grill-me/SKILL.md) | 默认只讨论，明确要求时按[记录规则](skills/grill-me/references/documentation.md)维护术语和决策 |
 | 需求整理 | [to-spec](skills/to-spec/SKILL.md) | 记录已确认的业务行为与验收条件 |
 | 任务拆分 | [to-tickets](skills/to-tickets/SKILL.md) | 划分可验证的任务并标记依赖 |
 | 架构评估 | [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) | 基于调用路径评估改进价值 |
 | 会话交接 | [handoff](skills/handoff/SKILL.md) | 保存任务进度或在新会话中接续 |
-| 通俗解释 | [eli5](skills/eli5/SKILL.md) | 根据听众调整解释深度 |
 
 ## 可选的项目约定
 
@@ -58,11 +57,13 @@ python3 install.py --project "$HOME/projects/my-project"
 
 ```bash
 git pull --ff-only
-python3 install.py --eli5 --update --dry-run
-python3 install.py --eli5 --update
+python3 install.py --update --dry-run
+python3 install.py --update
 ```
 
-Claude Code 更新时加上 `--target claude`。更新会先将被替换文件的旧内容备份到 `~/.personal-agent-skills/backups/` 下的独立目录，终端会打印具体路径。脚本不删除其他文件，不会自动移除已经从仓库中删除的技能。若要还原某个文件，请对照备份将它复制回对应位置。
+Claude Code 更新时加上 `--target claude`。更新会先将被替换文件的旧内容备份到 `~/.personal-agent-skills/backups/` 下的独立目录，终端会打印具体路径。若要还原某个文件，请对照备份将它复制回对应位置。
+
+从旧版升级时，请从安装命令中去掉 `--eli5`。新版已移除 `eli5`，将 `grill-with-docs` 合并到 `grill-me`，并新增 `test-design`。安装器保留本地旧技能和已有的项目规则。需要同步清理时，先核对本地修改，再将两个旧技能目录移出安装位置，并对照模板更新项目的 `AGENTS.md`。
 
 ## 验证
 

@@ -1,0 +1,3 @@
+interface:
+  display_name: "聚焦编码"
+  short_description: "控制源码和测试的改动范围，沿用项目风格并验证可观察的结果"
